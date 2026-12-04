@@ -15,6 +15,7 @@ permissions:
 env:
   NODE_VERSION: '24'
   SEMANTIC_RELEASE_VERSION: '25.0.9'
+  PRESET_VERSION: '9.3.1'
 
 # Every push to master: semantic-release reads the commits since the last version tag (each one a
 # squash-merged pull request's title) and, when one calls for it, tags the next version and publishes
@@ -40,6 +41,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Release
-        run: npx --yes "semantic-release@${SEMANTIC_RELEASE_VERSION}"
+        run: npx --yes -p "semantic-release@${SEMANTIC_RELEASE_VERSION}" -p "conventional-changelog-conventionalcommits@${PRESET_VERSION}" semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
