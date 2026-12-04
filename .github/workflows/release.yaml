@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+  SEMANTIC_RELEASE_VERSION: '25.0.9'
+
+# Every push to master: semantic-release reads the commits since the last version tag (each one a
+# squash-merged pull request's title) and, when one calls for it, tags the next version and publishes
+# its GitHub release with notes. fix: makes a patch, feat: a minor, feat!: (or a BREAKING CHANGE:
+# footer) a major; chore, ci, docs, refactor and test release nothing. Nothing is committed back.
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Release
+        run: npx --yes "semantic-release@${SEMANTIC_RELEASE_VERSION}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
