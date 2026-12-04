@@ -7,6 +7,7 @@ This module allows you to setup a static site with the following features:
   - Automatic DNS validation for ACM via Route 53
   - Optional creation of Route 53 Hosted Zone (or reuse an existing one)
   - Multi-domain support
+  - Automatic gzip compression of text files (JS, CSS, HTML, JSON, SVG)
 - Fallback support for SPA (`403 → 200 /index.html` and `404 → 200 /index.html`)
 - Resource tagging for manageable resources
 

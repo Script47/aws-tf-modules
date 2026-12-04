@@ -54,6 +54,9 @@ resource "aws_cloudfront_distribution" "this" {
     }
 
     viewer_protocol_policy = "redirect-to-https"
+
+    # Gzip only: Brotli needs a cache policy in place of forwarded_values.
+    compress = true
   }
 
   custom_error_response {
