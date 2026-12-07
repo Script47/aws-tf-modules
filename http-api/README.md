@@ -11,6 +11,7 @@ This module sets up an API Gateway v2 HTTP API backed by Lambda functions.
 - Base-path mapping onto a shared custom domain (via `http-api-domain`)
 - Default execute-api endpoint disabled when a custom domain is configured
 - CloudWatch access logging for the `$default` stage
+- Optional throttling for the `$default` stage
 
 ## Design notes
 
@@ -65,6 +66,11 @@ module "api" {
   logs = {
     enabled           = true
     retention_in_days = 30
+  }
+
+  throttling = {
+    burst_limit           = 100
+    rate_limit_per_second = 50
   }
 
   tags = {

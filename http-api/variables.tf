@@ -63,6 +63,15 @@ variable "logs" {
   default     = {}
 }
 
+variable "throttling" {
+  type = object({
+    burst_limit           = number
+    rate_limit_per_second = number
+  })
+  description = "Throttling for every route on the default stage: the largest burst of requests allowed, and the steady number of requests allowed each second"
+  default     = null
+}
+
 variable "tags" {
   type        = map(string)
   description = "The tags to apply to all resources created"
