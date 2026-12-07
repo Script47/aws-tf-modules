@@ -1,6 +1,6 @@
 resource "aws_route53_zone" "this" {
   count = local.create_hosted_zone ? 1 : 0
-  name  = local.primary_domain
+  name  = coalesce(var.hosted_zone_name, local.primary_domain)
   tags  = var.tags
 }
 

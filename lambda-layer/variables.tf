@@ -9,16 +9,16 @@ variable "description" {
   description = "The description of the layer"
 }
 
-variable "runtimes" {
+variable "compatible_runtimes" {
   type        = list(string)
-  default     = ["nodejs24.x"]
-  description = "The compatible runtimes"
+  default     = ["nodejs26.x"]
+  description = "Runtimes the layer works with"
 }
 
-variable "architectures" {
+variable "compatible_architectures" {
   type        = list(string)
   default     = ["arm64"]
-  description = "The compatible architectures"
+  description = "Architectures the layer works with"
 }
 
 variable "src" {

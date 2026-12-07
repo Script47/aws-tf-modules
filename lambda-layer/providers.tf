@@ -4,7 +4,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6"
+      version = ">= 6.58, < 7" # 6.58 is the first to accept nodejs26.x
     }
 
     archive = {

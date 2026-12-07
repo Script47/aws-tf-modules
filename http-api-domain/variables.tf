@@ -1,6 +1,6 @@
-variable "domain_name" {
+variable "name" {
   type        = string
-  description = "The custom domain name (e.g. api.mysite.com)"
+  description = "The custom domain, such as api.mysite.com"
 }
 
 variable "certificate_arn" {

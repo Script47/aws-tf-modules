@@ -16,5 +16,6 @@ variable "domains" {
 
 variable "tags" {
   type        = map(string)
+  default     = {}
   description = "The tags to apply to all resources created"
 }

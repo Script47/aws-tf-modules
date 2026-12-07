@@ -1,9 +1,9 @@
 variable "ebs" {
-  description = "EBS account-level config"
   type = object({
-    encrypted = optional(bool, true)
+    encryption_by_default = optional(bool, true)
   })
-  default = {}
+  default     = {}
+  description = "Account-wide EBS settings"
 }
 
 variable "s3" {
@@ -15,26 +15,6 @@ variable "s3" {
       block_public_policy     = optional(bool, true)
       ignore_public_acls      = optional(bool, true)
       restrict_public_buckets = optional(bool, true)
-    }), {})
-  })
-  default = {}
-}
-
-variable "iam" {
-  description = "IAM account-level config"
-  type = object({
-    password_policy = optional(object({
-      enabled                        = optional(bool, true)
-      allow_users_to_change_password = optional(bool, true)
-      password_reuse_prevention      = optional(number, 0)
-      hard_expiry                    = optional(bool, false)
-      max_password_age               = optional(number, null)
-      minimum_password_length        = optional(number, 12)
-
-      require_lowercase_characters = optional(bool, true)
-      require_uppercase_characters = optional(bool, true)
-      require_numbers              = optional(bool, true)
-      require_symbols              = optional(bool, true)
     }), {})
   })
   default = {}

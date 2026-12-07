@@ -1,6 +1,6 @@
 # Static Site
 
-This module allows you to setup a static site with the following features:
+This module sets up a static site with the following features:
 
 - S3 bucket for static content (secure, private access only via CloudFront OAC)
 - CloudFront distribution with TLS certificate (ACM) and full domain aliasing
@@ -20,12 +20,11 @@ See `variables.tf` for the full argument reference.
 module "static_site" {
   source = "github.com/script47/aws-tf-modules//static-site?ref=vX.Y.Z"
 
-  bucket_name = "example.org"
-  hosted_zone = "my-hosted-zone"
-  domains = ["example.org"]
+  domains          = ["example.org", "www.example.org"]
+  hosted_zone_name = "example.org"
 
   geo_restriction = {
-    type = "none"
+    type      = "none"
     locations = []
   }
 
@@ -33,12 +32,13 @@ module "static_site" {
     minimum_protocol_version = "TLSv1.2_2025"
   }
 
-  cors_config = {
-    access_control_allow_credentials = false
-    access_control_allow_headers     = ["*"]
-    access_control_allow_methods     = ["GET", "HEAD", "OPTIONS"]
-    access_control_allow_origins     = ["*"]
-    origin_override                  = true
+  cors = {
+    enabled           = true
+    allow_credentials = false
+    allow_headers     = ["*"]
+    allow_methods     = ["GET", "HEAD", "OPTIONS"]
+    allow_origins     = ["*"]
+    origin_override   = true
   }
 
   content_security_policy = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests; script-src 'self'"

@@ -4,15 +4,17 @@ variable "zone_id" {
   default     = null
 
   validation {
-    condition     = !var.manage_dns_records || var.zone_id != null
-    error_message = "zone_id must be provided when manage_dns_records is true."
+    condition     = !var.create_dns_records || var.zone_id != null
+    error_message = "zone_id must be provided when create_dns_records is true."
   }
 }
 
-variable "manage_dns_records" {
+# A flag, because Terraform decides whether to create the records while it plans,
+# before a zone ID that comes from another resource is known.
+variable "create_dns_records" {
   type        = bool
-  description = "Whether to create Route53 DNS records in the provided zone. Set to false to create the SES domain identity without managing DNS."
   default     = true
+  description = "Whether to create the DNS records in the Route 53 zone `zone_id`. Set to false to add them elsewhere, using the `dns` output"
 }
 
 variable "domain" {
@@ -22,25 +24,25 @@ variable "domain" {
 
 variable "domain_verification" {
   type = object({
-    ttl = optional(number, 600)
+    ttl_in_seconds = optional(number, 600)
   })
   default = {}
 }
 
 variable "dkim" {
   type = object({
-    enabled = optional(bool, true)
-    ttl     = optional(number, 600)
+    enabled        = optional(bool, true)
+    ttl_in_seconds = optional(number, 600)
   })
   default = {}
 }
 
 variable "spf" {
   type = object({
-    enabled  = optional(bool, false)
-    includes = optional(list(string), ["amazonses.com"])
-    all      = optional(string, "~all")
-    ttl      = optional(number, 600)
+    enabled        = optional(bool, false)
+    includes       = optional(list(string), ["amazonses.com"])
+    all            = optional(string, "~all")
+    ttl_in_seconds = optional(number, 600)
   })
   default = {}
 
@@ -52,9 +54,9 @@ variable "spf" {
 
 variable "dmarc" {
   type = object({
-    enabled = optional(bool, false)
-    policy  = optional(string, "v=DMARC1; p=reject;")
-    ttl     = optional(number, 600)
+    enabled        = optional(bool, false)
+    policy         = optional(string, "v=DMARC1; p=reject;")
+    ttl_in_seconds = optional(number, 600)
   })
   default = {}
 }

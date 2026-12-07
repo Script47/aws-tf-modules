@@ -31,7 +31,8 @@ module "api" {
   name        = "my-api"
   description = "My HTTP API"
 
-  cors_config = {
+  cors = {
+    enabled       = true
     allow_origins = ["https://app.mysite.com"]
     allow_methods = ["GET", "POST", "OPTIONS"]
     allow_headers = ["Content-Type", "Authorization"]
@@ -102,7 +103,7 @@ module "cert" {
 # Custom domain: created once, shared across all APIs mounted on it
 module "api_domain" {
   source          = "github.com/script47/aws-tf-modules//http-api-domain?ref=vX.Y.Z"
-  domain_name     = "api.mysite.com"
+  name            = "api.mysite.com"
   certificate_arn = module.cert.arn
   zone_id         = "Z123456789ABCDEF"
   tags            = local.tags

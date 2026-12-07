@@ -1,35 +1,29 @@
-variable "role_name" {
+variable "name" {
   type        = string
-  description = "The IAM role name"
   default     = null
-}
-
-variable "policy_name" {
-  type        = string
-  description = "The IAM role policy name"
-  default     = null
-}
-
-variable "policy" {
-  type        = string
-  description = "The IAM role policy in JSON format"
-  default     = null
+  description = "Name of the IAM role. Defaults to a name AWS generates"
 }
 
 variable "policy_arns" {
   type        = set(string)
-  description = "Set of IAM policy ARNs to attach to the role"
   default     = []
+  description = "ARNs of policies to attach to the role"
+}
+
+variable "inline_policies" {
+  type        = map(any)
+  default     = {}
+  description = "Inline policies for the role, keyed by policy name"
 }
 
 variable "sub" {
   type        = set(string)
-  description = "The sub pattern for the assume role policy"
   default     = []
+  description = "Patterns for GitHub's `sub` claim that may assume the role, such as `repo:my-owner/my-repo:ref:refs/heads/main`"
 }
 
 variable "tags" {
   type        = map(string)
-  description = "The tags to apply to all resources created"
   default     = {}
+  description = "Tags for every resource the module creates"
 }

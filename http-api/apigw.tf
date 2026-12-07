@@ -1,3 +1,16 @@
+locals {
+  lambda_uri_prefix = "arn:aws:apigateway:${data.aws_region.current.region}:lambda:path/2015-03-31/functions"
+  route_integration_uris = {
+    for k, r in var.routes :
+    k => "${local.lambda_uri_prefix}/${r.function_arn}/invocations"
+  }
+  authorizer_uri = var.authorizer != null ? "${local.lambda_uri_prefix}/${var.authorizer.function_arn}/invocations" : null
+  authorized_routes = {
+    for k, r in var.routes : k => r
+    if r.authorized && var.authorizer != null
+  }
+}
+
 resource "aws_apigatewayv2_api" "this" {
   name                         = var.name
   description                  = var.description
@@ -6,14 +19,14 @@ resource "aws_apigatewayv2_api" "this" {
   tags                         = var.tags
 
   dynamic "cors_configuration" {
-    for_each = var.cors_config != null ? [var.cors_config] : []
+    for_each = var.cors.enabled ? [var.cors] : []
     content {
       allow_credentials = cors_configuration.value.allow_credentials
       allow_headers     = cors_configuration.value.allow_headers
       allow_methods     = cors_configuration.value.allow_methods
       allow_origins     = cors_configuration.value.allow_origins
       expose_headers    = cors_configuration.value.expose_headers
-      max_age           = cors_configuration.value.max_age
+      max_age           = cors_configuration.value.max_age_in_seconds
     }
   }
 }

@@ -35,7 +35,7 @@ module "cert" {
 module "api_domain" {
   source = "github.com/script47/aws-tf-modules//http-api-domain?ref=vX.Y.Z"
 
-  domain_name     = "api.mysite.com"
+  name            = "api.mysite.com"
   certificate_arn = module.cert.arn
   zone_id         = "Z123456789ABCDEF"
 

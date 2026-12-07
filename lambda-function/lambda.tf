@@ -1,12 +1,16 @@
+locals {
+  role_arn = var.create_role ? aws_iam_role.lambda[0].arn : var.role_arn
+}
+
 resource "aws_lambda_function" "this" {
   function_name                  = var.name
   description                    = var.description
   role                           = local.role_arn
   runtime                        = var.runtime
   architectures                  = var.architectures
-  memory_size                    = var.memory
-  timeout                        = var.timeout
-  reserved_concurrent_executions = var.concurrency
+  memory_size                    = var.memory_size_in_mb
+  timeout                        = var.timeout_in_seconds
+  reserved_concurrent_executions = var.reserved_concurrent_executions
   layers                         = var.layer_arns
   handler                        = var.handler
 
@@ -14,7 +18,7 @@ resource "aws_lambda_function" "this" {
   source_code_hash = data.archive_file.func.output_base64sha256
 
   environment {
-    variables = var.vars
+    variables = var.env_vars
   }
 
   dynamic "logging_config" {
@@ -42,32 +46,32 @@ resource "aws_lambda_permission" "permissions" {
 }
 
 resource "aws_lambda_function_event_invoke_config" "invoke_config" {
-  count = var.async_invoke_config.enabled ? 1 : 0
+  count = var.async_invocation.enabled ? 1 : 0
 
   function_name                = aws_lambda_function.this.function_name
-  maximum_retry_attempts       = var.async_invoke_config.max_retries
-  maximum_event_age_in_seconds = var.async_invoke_config.max_event_age
+  maximum_retry_attempts       = var.async_invocation.max_retry_attempts
+  maximum_event_age_in_seconds = var.async_invocation.max_event_age_in_seconds
 
   dynamic "destination_config" {
     for_each = (
-      var.async_invoke_config.success_destination_arn != null ||
-      var.async_invoke_config.failure_destination_arn != null
+      var.async_invocation.success_destination_arn != null ||
+      var.async_invocation.failure_destination_arn != null
     ) ? [1] : []
 
     content {
       dynamic "on_success" {
-        for_each = var.async_invoke_config.success_destination_arn != null ? [1] : []
+        for_each = var.async_invocation.success_destination_arn != null ? [1] : []
 
         content {
-          destination = var.async_invoke_config.success_destination_arn
+          destination = var.async_invocation.success_destination_arn
         }
       }
 
       dynamic "on_failure" {
-        for_each = var.async_invoke_config.failure_destination_arn != null ? [1] : []
+        for_each = var.async_invocation.failure_destination_arn != null ? [1] : []
 
         content {
-          destination = var.async_invoke_config.failure_destination_arn
+          destination = var.async_invocation.failure_destination_arn
         }
       }
     }

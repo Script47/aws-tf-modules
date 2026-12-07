@@ -2,7 +2,7 @@ resource "aws_route53_record" "this" {
   count = var.zone_id != null ? 1 : 0
 
   zone_id = var.zone_id
-  name    = var.domain_name
+  name    = var.name
   type    = "A"
 
   alias {
