@@ -122,3 +122,26 @@ variable "tags" {
   description = "The tags to apply to all resources created"
   default     = {}
 }
+
+variable "schedules" {
+  type = map(object({
+    expression                = string                  # cron(...), rate(...), or at(...)
+    timezone                  = optional(string, "UTC") # e.g. Europe/London
+    description               = optional(string)
+    enabled                   = optional(bool, true)
+    input                     = optional(string) # JSON passed to the function as its event
+    start_date                = optional(string) # e.g. 2027-01-01T00:00:00Z
+    end_date                  = optional(string)
+    trigger_window_in_minutes = optional(number)        # AWS's "flexible time window": each run fires at a random time up to this many minutes after the scheduled time; null fires on time
+    max_retry_attempts        = optional(number, 185)   # retries if a run cannot be delivered to the function
+    max_event_age_in_seconds  = optional(number, 86400) # how long to keep retrying delivery
+    dlq_arn                   = optional(string)        # SQS queue for runs that could not be delivered
+  }))
+  default     = {}
+  description = "EventBridge Scheduler schedules that invoke the function, keyed by a short name"
+
+  validation {
+    condition     = alltrue([for s in values(var.schedules) : can(regex("^(cron|rate|at)[(].+[)]$", s.expression))])
+    error_message = "Each schedule expression must be cron(...), rate(...), or at(...)."
+  }
+}

@@ -25,3 +25,13 @@ output "log_group" {
     arn = try(aws_cloudwatch_log_group.this[0].arn, null)
   }
 }
+
+output "schedules" {
+  description = "EventBridge Scheduler schedules (if any)"
+  value = {
+    for k, s in aws_scheduler_schedule.this : k => {
+      arn  = s.arn
+      name = s.name
+    }
+  }
+}
