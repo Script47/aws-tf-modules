@@ -110,6 +110,15 @@ resource "aws_cloudfront_response_headers_policy" "this" {
   }
 
   security_headers_config {
+    dynamic "content_security_policy" {
+      for_each = var.content_security_policy == "" ? [] : [var.content_security_policy]
+
+      content {
+        content_security_policy = content_security_policy.value
+        override                = true
+      }
+    }
+
     content_type_options {
       override = true
     }

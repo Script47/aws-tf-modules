@@ -54,6 +54,17 @@ variable "cors_config" {
   default = {}
 }
 
+variable "content_security_policy" {
+  type        = string
+  description = "Value of the Content-Security-Policy header. Defaults to a baseline policy; set to an empty string to send no header"
+  default     = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+
+  validation {
+    condition     = length(var.content_security_policy) <= 1783
+    error_message = "content_security_policy can be at most 1783 characters, the CloudFront limit"
+  }
+}
+
 variable "tags" {
   type        = map(string)
   description = "The tags to apply to all resources created"

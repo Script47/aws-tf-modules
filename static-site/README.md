@@ -8,6 +8,7 @@ This module allows you to setup a static site with the following features:
   - Optional creation of Route 53 Hosted Zone (or reuse an existing one)
   - Multi-domain support
   - Automatic gzip compression of text files (JS, CSS, HTML, JSON, SVG)
+  - Content Security Policy (CSP) header, with a baseline policy by default
 - Fallback support for SPA (`403 → 200 /index.html` and `404 → 200 /index.html`)
 - Resource tagging for manageable resources
 
@@ -40,6 +41,8 @@ module "static_site" {
     origin_override                  = true
   }
 
+  content_security_policy = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests; script-src 'self'"
+
   tags = {
     Project     = "my-project"
     Service     = "my-service"
@@ -52,3 +55,13 @@ module "static_site" {
   }
 }
 ```
+
+## Content Security Policy
+
+`content_security_policy` sets the `Content-Security-Policy` header. It defaults to a baseline that suits most sites:
+
+```
+object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+```
+
+The baseline does not restrict scripts, as that depends on the site. To add `script-src` or other directives, include the baseline with them, as in the example above. Set it to `""` to send no header.
