@@ -65,3 +65,14 @@ object-src 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-req
 ```
 
 The baseline does not restrict scripts, as that depends on the site. To add `script-src` or other directives, include the baseline with them, as in the example above. Set it to `""` to send no header.
+
+## Domains hosted elsewhere
+
+The module creates DNS records only for domains in the hosted zone. For a domain whose DNS is hosted elsewhere:
+
+1. Create the certificate first: `terraform apply -target=module.static_site.aws_acm_certificate.this`.
+2. Add the records from the `external_validation_records` output at that domain's DNS host.
+3. Point the domain at `cloudfront.domain_name` with a CNAME (or an ALIAS record for an apex domain).
+4. Run `terraform apply` as usual.
+
+Without step 2, the apply waits until AWS can validate every domain on the certificate.

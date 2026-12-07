@@ -15,6 +15,7 @@ resource "aws_route53_record" "acm_records" {
       record = dvo.resource_record_value
       type   = dvo.resource_record_type
     }
+    if contains(local.internal_domains, dvo.domain_name)
   }
 
   zone_id = try(aws_route53_zone.this[0].zone_id, data.aws_route53_zone.this[0].zone_id)
@@ -33,11 +34,11 @@ resource "aws_route53_record" "acm_records" {
 # (AAAA because the distribution has IPv6 enabled)
 #############################################
 resource "aws_route53_record" "static_site_a_record" {
-  count = length(var.domains)
+  count = length(local.internal_domains)
 
   zone_id = try(aws_route53_zone.this[0].zone_id, data.aws_route53_zone.this[0].zone_id)
   type    = "A"
-  name    = var.domains[count.index]
+  name    = local.internal_domains[count.index]
 
   alias {
     name                   = aws_cloudfront_distribution.this.domain_name
@@ -51,11 +52,11 @@ resource "aws_route53_record" "static_site_a_record" {
 }
 
 resource "aws_route53_record" "static_site_aaaa_record" {
-  count = length(var.domains)
+  count = length(local.internal_domains)
 
   zone_id = try(aws_route53_zone.this[0].zone_id, data.aws_route53_zone.this[0].zone_id)
   type    = "AAAA"
-  name    = var.domains[count.index]
+  name    = local.internal_domains[count.index]
 
   alias {
     name                   = aws_cloudfront_distribution.this.domain_name

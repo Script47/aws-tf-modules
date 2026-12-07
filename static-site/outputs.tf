@@ -14,7 +14,13 @@ output "cloudfront" {
   }
 }
 
+output "internal_domains" {
+  description = "Domains in the hosted zone, whose DNS records the module creates"
+  value       = local.internal_domains
+}
+
 output "external_validation_records" {
+  description = "Certificate validation records to add at the DNS host of each domain outside the hosted zone"
   value = {
     for dvo in aws_acm_certificate.this.domain_validation_options :
     dvo.domain_name => {
