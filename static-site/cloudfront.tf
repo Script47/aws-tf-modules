@@ -1,6 +1,5 @@
 locals {
   origin_id                   = "s3-static-site"
-  origin_path                 = var.origin_path == "" ? "" : var.origin_path
   bucket_regional_domain_name = var.create_bucket ? aws_s3_bucket.this[0].bucket_regional_domain_name : data.aws_s3_bucket.user_created[0].bucket_regional_domain_name
   oac_name = replace(
     replace("${local.bucket_name}-${replace(local.origin_path, "/", "-")}-oac", "--", "-"),
@@ -8,6 +7,10 @@ locals {
     ""
   )
   rhp_name = "${local.primary_domain_normalised}-cf-rhp"
+  primary_domain_normalised = replace(
+    replace(local.primary_domain, "/\\*\\./", ""), # remove wildcard prefix
+    "/[^a-zA-Z0-9-]/", "-"                         # replace anything else with -
+  )
 }
 
 resource "aws_cloudfront_distribution" "this" {
@@ -91,22 +94,26 @@ resource "aws_cloudfront_response_headers_policy" "this" {
   name    = local.rhp_name
   comment = "Response headers policy for ${local.primary_domain}"
 
-  cors_config {
-    access_control_allow_credentials = var.cors_config.access_control_allow_credentials
+  dynamic "cors_config" {
+    for_each = var.cors.enabled ? [var.cors] : []
 
-    access_control_allow_headers {
-      items = var.cors_config.access_control_allow_headers
+    content {
+      access_control_allow_credentials = cors_config.value.allow_credentials
+
+      access_control_allow_headers {
+        items = cors_config.value.allow_headers
+      }
+
+      access_control_allow_methods {
+        items = cors_config.value.allow_methods
+      }
+
+      access_control_allow_origins {
+        items = cors_config.value.allow_origins
+      }
+
+      origin_override = cors_config.value.origin_override
     }
-
-    access_control_allow_methods {
-      items = var.cors_config.access_control_allow_methods
-    }
-
-    access_control_allow_origins {
-      items = var.cors_config.access_control_allow_origins
-    }
-
-    origin_override = var.cors_config.origin_override
   }
 
   security_headers_config {

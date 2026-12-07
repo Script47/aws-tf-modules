@@ -1,6 +1,6 @@
 # Lambda Layer
 
-This module allows you to setup a Lambda layer.
+This module sets up a Lambda layer.
 
 ## Usage
 
@@ -13,8 +13,8 @@ module "layer" {
   name        = "my-lambda-layer"
   description = "Some description for my lambda layer"
 
-  runtimes      = ["nodejs24.x"]
-  architectures = ["arm64"]
+  compatible_runtimes      = ["nodejs26.x"]
+  compatible_architectures = ["arm64"]
 
   src = abspath("${path.module}/../dist")
 }

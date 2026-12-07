@@ -1,3 +1,13 @@
+locals {
+  role_name = var.create_role ? aws_iam_role.lambda[0].name : basename(var.role_arn)
+  policy_arns = setunion(
+    var.policy_arns,
+    var.logs.enabled ? [
+      "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+    ] : []
+  )
+}
+
 resource "aws_iam_role" "lambda" {
   count = var.create_role ? 1 : 0
 

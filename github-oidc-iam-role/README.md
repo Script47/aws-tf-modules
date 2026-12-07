@@ -1,8 +1,8 @@
 # GitHub OIDC IAM Role
 
-This module allows you to setup an IAM role for GitHub OIDC.
+This module sets up an IAM role that GitHub Actions can assume through OIDC.
 
-- IAM role with trust policy with `sub` pattern restrictions
+- Trust policy limited to the GitHub `sub` patterns you list
 
 ## Usage
 
@@ -10,31 +10,32 @@ See `variables.tf` for the full argument reference.
 
 ```hcl
 module "oidc_github_iam_role" {
-  source      = "github.com/script47/aws-tf-modules//github-oidc-iam-role?ref=vX.Y.Z"
+  source = "github.com/script47/aws-tf-modules//github-oidc-iam-role?ref=vX.Y.Z"
 
-  role_name   = "my-role"
+  name = "my-role"
 
-  policy_name = "my-policy-name"
-  policy      = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid      = "FullAccess"
-        Effect   = "Allow"
-        Action   = ["s3:*"]
-        Resource = ["*"]
-      },
-      {
-        Sid      = "DenyCustomerBucket"
-        Effect   = "Deny"
-        Action   = ["s3:*"]
-        Resource = [
-          "arn:aws:s3:::customer",
-          "arn:aws:s3:::customer/*"
-        ]
-      }
-    ]
-  })
+  inline_policies = {
+    my-policy = {
+      Version = "2012-10-17"
+      Statement = [
+        {
+          Sid      = "FullAccess"
+          Effect   = "Allow"
+          Action   = ["s3:*"]
+          Resource = ["*"]
+        },
+        {
+          Sid    = "DenyCustomerBucket"
+          Effect = "Deny"
+          Action = ["s3:*"]
+          Resource = [
+            "arn:aws:s3:::customer",
+            "arn:aws:s3:::customer/*"
+          ]
+        }
+      ]
+    }
+  }
 
   policy_arns = [
     "arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess"

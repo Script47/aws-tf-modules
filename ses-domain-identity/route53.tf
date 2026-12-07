@@ -1,5 +1,5 @@
 locals {
-  configure_dns = var.manage_dns_records
+  configure_dns = var.create_dns_records
   spf_record = join(
     " ",
     concat(
@@ -16,7 +16,7 @@ resource "aws_route53_record" "domain_verification" {
   zone_id = var.zone_id
   name    = "_amazonses.${var.domain}"
   type    = "TXT"
-  ttl     = var.domain_verification.ttl
+  ttl     = var.domain_verification.ttl_in_seconds
   records = [aws_ses_domain_identity.this.verification_token]
 }
 
@@ -26,7 +26,7 @@ resource "aws_route53_record" "dkim" {
   zone_id = var.zone_id
   name    = "${aws_ses_domain_dkim.this[0].dkim_tokens[count.index]}._domainkey.${var.domain}"
   type    = "CNAME"
-  ttl     = var.dkim.ttl
+  ttl     = var.dkim.ttl_in_seconds
   records = ["${aws_ses_domain_dkim.this[0].dkim_tokens[count.index]}.dkim.amazonses.com"]
 }
 
@@ -36,7 +36,7 @@ resource "aws_route53_record" "spf" {
   zone_id = var.zone_id
   name    = var.domain
   type    = "TXT"
-  ttl     = var.spf.ttl
+  ttl     = var.spf.ttl_in_seconds
 
   records = [
     local.spf_record
@@ -49,6 +49,6 @@ resource "aws_route53_record" "dmarc" {
   zone_id = var.zone_id
   name    = "_dmarc.${var.domain}"
   type    = "TXT"
-  ttl     = var.dmarc.ttl
+  ttl     = var.dmarc.ttl_in_seconds
   records = [var.dmarc.policy]
 }

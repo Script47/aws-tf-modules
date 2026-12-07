@@ -1,6 +1,6 @@
 # Lambda Function
 
-This module allows you to setup a Lambda function.
+This module sets up a Lambda function.
 
 ## Usage
 
@@ -32,13 +32,13 @@ module "fn" {
     "arn:aws:lambda:us-east-1:xxxxxxxxxxxx:layer:layer-name:1"
   ]
 
-  runtime       = "nodejs24.x"
-  architectures = ["arm64"]
-  memory        = 128
-  timeout       = 3
-  concurrency   = -1
+  runtime                        = "nodejs26.x"
+  architectures                  = ["arm64"]
+  memory_size_in_mb              = 128
+  timeout_in_seconds             = 3
+  reserved_concurrent_executions = -1
 
-  vars = {
+  env_vars = {
     MY_ENV = "VAR"
   }
 
@@ -74,7 +74,7 @@ module "fn" {
 
 `schedules` runs the function on EventBridge Scheduler. The module creates the role that lets each schedule invoke the function. See `variables.tf` for the other options, such as `input`, `enabled`, and retries.
 
-`max_retry_attempts` and `max_event_age_in_seconds` cover delivering each run to the function. If the function itself fails, `async_invoke_config` applies.
+`max_retry_attempts` and `max_event_age_in_seconds` cover delivering each run to the function. If the function itself fails, `async_invocation` applies.
 
 ```hcl
 module "fn" {

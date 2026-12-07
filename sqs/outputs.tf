@@ -11,7 +11,7 @@ output "url" {
 }
 
 output "dlq" {
-  value = var.dlq.create ? {
+  value = var.dlq.enabled ? {
     arn  = aws_sqs_queue.dlq[0].arn
     name = aws_sqs_queue.dlq[0].name
     url  = aws_sqs_queue.dlq[0].url

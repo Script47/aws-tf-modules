@@ -3,42 +3,39 @@ variable "name" {
   description = "The name of your queue"
 }
 
-variable "max_size_in_bytes" {
+variable "max_message_size_in_bytes" {
   type        = number
   default     = 262144
-  description = "Defaults to 256 KiB"
+  description = "Largest message the queue accepts. Defaults to 256 KiB"
 }
 
 variable "retention_in_seconds" {
   type        = number
   default     = 604800
-  description = "Duration a message is kept in the queue. Defaults to 7 days"
+  description = "How long a message is kept in the queue. Defaults to 7 days"
 }
 
-# delay_seconds
-variable "initial_visibility_delay_in_seconds" {
+variable "delivery_delay_in_seconds" {
   type        = number
   default     = 0
-  description = "Duration a message is initially hidden before becoming visible in the queue"
+  description = "How long a new message is hidden before consumers can receive it (AWS: delay_seconds)"
 }
 
-# receive_wait_time_seconds
-variable "poll_timeout_in_seconds" {
+variable "receive_wait_time_in_seconds" {
   type        = number
   default     = 0
-  description = "Duration the consumer waits when polling the queue before timing out"
+  description = "How long a receive call waits for a message before returning empty"
 }
 
-# visibility_timeout_seconds
-variable "lock_timeout_in_seconds" {
+variable "visibility_timeout_in_seconds" {
   type        = number
   default     = 30
-  description = "Duration an in-flight message is hidden from other consumers after being consumed"
+  description = "How long a received message is hidden from other consumers. If it isn't deleted in that time, it becomes visible again"
 }
 
 variable "dlq" {
   type = object({
-    create               = optional(bool, false)
+    enabled              = optional(bool, false)
     max_receive_count    = optional(number, 3)
     retention_in_seconds = optional(number, 1209600)
   })

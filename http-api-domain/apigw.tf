@@ -1,5 +1,5 @@
 resource "aws_apigatewayv2_domain_name" "this" {
-  domain_name = var.domain_name
+  domain_name = var.name
   tags        = var.tags
 
   domain_name_configuration {

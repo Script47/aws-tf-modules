@@ -1,22 +1,49 @@
-variable "bucket_name" {
-  type        = string
-  description = "The name of the S3 bucket. If create_bucket is false, this must refer to an existing bucket. If omitted, the bucket name will match the domain name"
-  default     = ""
-}
-
-variable "hosted_zone" {
-  type        = string
-  description = "The name of the hosted zone. If omitted, a hosted zone based on the domain name will be created"
-  default     = ""
-}
-
 variable "domains" {
   type        = list(string)
-  description = "List of domain names for your CloudFront distribution. The first domain specified will be classed as the primary domain (used as S3 bucket name, Route53 hosted zone name etc.)"
+  description = "Domains for the site. The first is the primary domain, used to name the bucket and the hosted zone when the module creates them"
 
   validation {
     condition     = length(var.domains) > 0
     error_message = "domains requires at least one domain to be specified"
+  }
+}
+
+# A flag, because Terraform decides whether to create the bucket while it plans,
+# before a bucket name that comes from another resource is known.
+variable "create_bucket" {
+  type        = bool
+  default     = true
+  description = "Whether to create the S3 bucket. Set to false to use an existing bucket, named in `bucket_name`"
+}
+
+variable "bucket_name" {
+  type        = string
+  default     = ""
+  description = "Name of the S3 bucket for the site's files. Defaults to the primary domain"
+}
+
+variable "origin_path" {
+  type        = string
+  default     = ""
+  description = "Folder inside the bucket that holds the site's files, for a bucket shared by several sites"
+}
+
+# A flag, because Terraform decides whether to create the zone while it plans,
+# before a zone name that comes from another resource is known.
+variable "create_hosted_zone" {
+  type        = bool
+  default     = false
+  description = "Whether to create the Route 53 hosted zone. Leave false to use an existing zone, named in `hosted_zone_name`"
+}
+
+variable "hosted_zone_name" {
+  type        = string
+  default     = null
+  description = "Name of the Route 53 hosted zone for the domains. When the module creates the zone, it defaults to the primary domain"
+
+  validation {
+    condition     = var.create_hosted_zone || var.hosted_zone_name != null
+    error_message = "hosted_zone_name must be set when create_hosted_zone is false."
   }
 }
 
@@ -25,33 +52,29 @@ variable "geo_restriction" {
     type      = optional(string, "none")
     locations = optional(list(string), [])
   })
-  default = {
-    type      = "none"
-    locations = []
-  }
-  description = "GEO restriction configuration for the CloudFront distribution"
+  default     = {}
+  description = "Countries the CloudFront distribution allows or blocks"
 }
 
 variable "viewer_certificate" {
   type = object({
     minimum_protocol_version = optional(string, "TLSv1.2_2025")
   })
-  default = {
-    minimum_protocol_version = "TLSv1.2_2025"
-  }
-  description = "Viewer certificate configuration for the CloudFront distribution"
+  default     = {}
+  description = "TLS settings for visitors' connections to CloudFront"
 }
 
-variable "cors_config" {
-  description = "Optional CORS configuration for CloudFront response headers policy"
+variable "cors" {
   type = object({
-    access_control_allow_credentials = optional(bool, false)
-    access_control_allow_headers     = optional(list(string), ["*"])
-    access_control_allow_methods     = optional(list(string), ["GET", "HEAD", "OPTIONS"])
-    access_control_allow_origins     = optional(list(string), ["*"])
-    origin_override                  = optional(bool, true)
+    enabled           = optional(bool, true)
+    allow_credentials = optional(bool, false)
+    allow_headers     = optional(set(string), ["*"])
+    allow_methods     = optional(set(string), ["GET", "HEAD", "OPTIONS"])
+    allow_origins     = optional(set(string), ["*"])
+    origin_override   = optional(bool, true)
   })
-  default = {}
+  default     = {}
+  description = "CORS headers that CloudFront adds to responses"
 }
 
 variable "content_security_policy" {
@@ -67,17 +90,6 @@ variable "content_security_policy" {
 
 variable "tags" {
   type        = map(string)
-  description = "The tags to apply to all resources created"
-}
-
-variable "origin_path" {
-  type        = string
-  description = "Optional prefix inside the S3 bucket for static site files"
-  default     = ""
-}
-
-variable "create_bucket" {
-  description = "Whether to create a new S3 bucket or use an existing one"
-  type        = bool
-  default     = true
+  default     = {}
+  description = "Tags for every resource the module creates"
 }

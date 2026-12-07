@@ -1,6 +1,8 @@
 locals {
-  output_dir  = "${path.root}/build/lambda/functions"
-  output_path = "${local.output_dir}/${var.name}"
+  output_dir        = "${path.root}/build/lambda/functions"
+  output_path       = "${local.output_dir}/${var.name}"
+  account_id        = split(":", aws_lambda_function.this.arn)[4]
+  schedule_dlq_arns = distinct(compact([for s in values(var.schedules) : s.dlq_arn]))
 }
 
 data "archive_file" "func" {

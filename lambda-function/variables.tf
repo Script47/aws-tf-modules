@@ -9,16 +9,18 @@ variable "description" {
   description = "The function's description"
 }
 
+# A flag, because Terraform decides whether to create the role while it plans,
+# before a role ARN that comes from another resource is known.
 variable "create_role" {
   type        = bool
   default     = true
-  description = "Whether the module should create its own execution role. Set to false when passing a pre-created role via `role_arn` (e.g. shared roles consolidated at the consumer's root level)."
+  description = "Whether to create the function's execution role. Set to false to use an existing role, passed in `role_arn`"
 }
 
 variable "role_arn" {
   type        = string
   default     = null
-  description = "Pre-created IAM role ARN. Only read when `create_role = false`. The arn may be a not-yet-computed reference (e.g. `aws_iam_role.shared.arn`), the module reads it only inside the `count = 0` branch so plan-time evaluation works."
+  description = "ARN of an existing execution role, used when `create_role` is false. It can come from another resource, such as `aws_iam_role.shared.arn`"
 
   validation {
     condition     = var.create_role || var.role_arn != null
@@ -27,26 +29,26 @@ variable "role_arn" {
 }
 
 variable "policy_arns" {
-  type        = list(string)
-  description = "Optional list of policy ARNs to attach to the execution role"
+  type        = set(string)
+  description = "ARNs of policies to attach to the execution role the module creates"
   default     = []
 }
 
 variable "inline_policies" {
   type        = map(any)
-  description = "Map of inline IAM policy documents"
+  description = "Inline policies for the execution role the module creates, keyed by policy name"
   default     = {}
 }
 
 variable "layer_arns" {
   type        = list(string)
   default     = []
-  description = "ARN of layers"
+  description = "ARNs of the layers to attach"
 }
 
 variable "runtime" {
   type        = string
-  default     = "nodejs24.x"
+  default     = "nodejs26.x"
   description = "Lambda runtime environment identifier"
 }
 
@@ -56,25 +58,25 @@ variable "architectures" {
   description = "A list of the supported architectures"
 }
 
-variable "memory" {
+variable "memory_size_in_mb" {
   type        = number
   default     = 128
-  description = "Allocated memory for the function"
+  description = "Memory for the function"
 }
 
-variable "timeout" {
+variable "timeout_in_seconds" {
   type        = number
   default     = 3
-  description = "Lambda execution timeout in seconds"
+  description = "How long the function may run"
 }
 
-variable "concurrency" {
+variable "reserved_concurrent_executions" {
   type        = number
   default     = -1
-  description = "Set the maximum execution concurrency"
+  description = "Concurrent executions reserved for the function; -1 reserves none"
 }
 
-variable "vars" {
+variable "env_vars" {
   type        = map(string)
   default     = {}
   description = "Environment variables available to the function"
@@ -110,15 +112,16 @@ variable "permissions" {
   default = {}
 }
 
-variable "async_invoke_config" {
+variable "async_invocation" {
   type = object({
-    enabled                 = optional(bool, false)
-    max_retries             = optional(number, 2)
-    max_event_age           = optional(number, 3600) # 1 hour
-    failure_destination_arn = optional(string, null)
-    success_destination_arn = optional(string, null)
+    enabled                  = optional(bool, false)
+    max_retry_attempts       = optional(number, 2)
+    max_event_age_in_seconds = optional(number, 3600)
+    failure_destination_arn  = optional(string, null)
+    success_destination_arn  = optional(string, null)
   })
-  default = {}
+  default     = {}
+  description = "Retries and destinations for asynchronous invocations, such as from S3, SNS, or a schedule"
 }
 
 variable "tags" {

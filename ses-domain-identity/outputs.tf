@@ -4,7 +4,7 @@ output "dkim" {
       type  = "CNAME"
       name  = "${token}._domainkey.${var.domain}"
       value = "${token}.dkim.amazonses.com"
-      ttl   = var.dkim.ttl
+      ttl   = var.dkim.ttl_in_seconds
     }
   ] : []
 }
@@ -17,7 +17,7 @@ output "dns" {
           type  = "TXT"
           name  = "_amazonses.${var.domain}"
           value = aws_ses_domain_identity.this.verification_token
-          ttl   = var.domain_verification.ttl
+          ttl   = var.domain_verification.ttl_in_seconds
         }
       ],
 
@@ -26,7 +26,7 @@ output "dns" {
           type  = "CNAME"
           name  = "${token}._domainkey.${var.domain}"
           value = "${token}.dkim.amazonses.com"
-          ttl   = var.dkim.ttl
+          ttl   = var.dkim.ttl_in_seconds
         }
       ] : [],
 
@@ -41,14 +41,14 @@ output "dns" {
             [var.spf.all]
           )
         )
-        ttl = var.spf.ttl
+        ttl = var.spf.ttl_in_seconds
       }] : [],
 
       var.dmarc.enabled ? [{
         type  = "TXT"
         name  = "_dmarc.${var.domain}"
         value = var.dmarc.policy
-        ttl   = var.dmarc.ttl
+        ttl   = var.dmarc.ttl_in_seconds
       }] : []
     )
   }

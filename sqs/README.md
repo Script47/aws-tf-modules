@@ -1,6 +1,6 @@
 # SQS
 
-This module allows you to setup an SQS queue:
+This module sets up an SQS queue:
 
 - Server-side encryption enabled by default (AWS-SSE)
 - Optional Dead-Letter Queue (DLQ) with configurable retention and max receive count
@@ -9,7 +9,7 @@ This module allows you to setup an SQS queue:
 
 ## Assumptions
 
-- DLQ is only created if explicitly enabled via the `dlq.create` flag
+- DLQ is only created if enabled with `dlq.enabled`
 - The DLQ name will be the same as the primary queue with a `-dlq` suffix
 
 ## Usage
@@ -20,15 +20,15 @@ See `variables.tf` for the full argument reference.
 module "my_queue" {
   source = "github.com/script47/aws-tf-modules//sqs?ref=vX.Y.Z"
 
-  name                                = "my-queue"
-  max_size_in_bytes                   = 262144
-  retention_in_seconds                = 604800
-  initial_visibility_delay_in_seconds = 0
-  poll_timeout_in_seconds             = 20
-  lock_timeout_in_seconds             = 30
+  name                          = "my-queue"
+  max_message_size_in_bytes     = 262144
+  retention_in_seconds          = 604800
+  delivery_delay_in_seconds     = 0
+  receive_wait_time_in_seconds  = 20
+  visibility_timeout_in_seconds = 30
 
   dlq = {
-    create               = true
+    enabled              = true
     max_receive_count    = 5
     retention_in_seconds = 1209600
   }

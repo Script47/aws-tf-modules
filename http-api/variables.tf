@@ -9,17 +9,18 @@ variable "description" {
   default     = ""
 }
 
-variable "cors_config" {
+variable "cors" {
   type = object({
-    allow_credentials = optional(bool, false)
-    allow_headers     = optional(set(string), ["*"])
-    allow_methods     = optional(set(string), ["*"])
-    allow_origins     = optional(set(string), ["*"])
-    expose_headers    = optional(set(string), [])
-    max_age           = optional(number, 3600)
+    enabled            = optional(bool, false)
+    allow_credentials  = optional(bool, false)
+    allow_headers      = optional(set(string), ["*"])
+    allow_methods      = optional(set(string), ["*"])
+    allow_origins      = optional(set(string), ["*"])
+    expose_headers     = optional(set(string), [])
+    max_age_in_seconds = optional(number, 3600)
   })
-  description = "Optional global CORS configuration for the API"
-  default     = null
+  description = "CORS headers for every route of the API"
+  default     = {}
 }
 
 variable "routes" {

@@ -1,5 +1,4 @@
 locals {
-  domains        = distinct(var.domains)
   primary_domain = local.domains[0]
 }
 

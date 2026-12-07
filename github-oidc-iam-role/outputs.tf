@@ -6,9 +6,11 @@ output "role" {
   }
 }
 
-output "policy" {
-  value = length(aws_iam_role_policy.policy) > 0 ? {
-    id   = aws_iam_role_policy.policy[0].id
-    name = aws_iam_role_policy.policy[0].name
-  } : null
+output "inline_policies" {
+  value = {
+    for k, p in aws_iam_role_policy.policy : k => {
+      id   = p.id
+      name = p.name
+    }
+  }
 }

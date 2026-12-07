@@ -1,6 +1,6 @@
 # GitHub OIDC Provider
 
-This module allows you to setup the provider for GitHub OIDC.
+This module sets up the IAM OIDC provider that lets GitHub Actions sign in to AWS.
 
 ## Usage
 
