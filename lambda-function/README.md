@@ -53,3 +53,26 @@ module "fn" {
   }
 }
 ```
+
+### On a schedule
+
+`schedules` runs the function on EventBridge Scheduler. The module creates the role that lets each schedule invoke the function. See `variables.tf` for the other options, such as `input`, `enabled`, and retries.
+
+`max_retry_attempts` and `max_event_age_in_seconds` cover delivering each run to the function. If the function itself fails, `async_invoke_config` applies.
+
+```hcl
+module "fn" {
+  source = "github.com/script47/aws-tf-modules//lambda-function?ref=vX.Y.Z"
+
+  name    = "my-lambda-func"
+  src     = abspath("${path.module}/../dist")
+  handler = "index.handler"
+
+  schedules = {
+    nightly = {
+      expression = "cron(0 2 * * ? *)"
+      timezone   = "Europe/London"
+    }
+  }
+}
+```
