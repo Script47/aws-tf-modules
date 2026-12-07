@@ -28,7 +28,7 @@ These modules are opinionated: they cover what my projects need rather than ever
 
 - Name a setting the way the AWS Terraform provider names it, leaving out any prefix that the object it sits in already gives. For example, inside `authorizer` use `result_ttl_in_seconds`, not `authorizer_result_ttl_in_seconds`. If the provider's name is unclear on its own, choose plainer words: SQS's `delay_seconds` becomes `delivery_delay_in_seconds`.
 - Abbreviate only where the short form is well known, such as `dlq` or `env_vars`.
-- End a number that has a unit with `_in_<unit>`, such as `timeout_in_seconds` or `retention_in_days`.
+- End a number that has a unit with `_in_<unit>`, such as `timeout_in_seconds` or `retention_in_days`. End a rate with `_per_<unit>`, such as `rate_limit_per_second`.
 - End a reference to another resource with `_arn`, `_id`, or `_name`, whichever the module expects. Use `_name` even where AWS calls it an ID, as it does for S3 buckets.
 - Give each resource a single name variable, with no separate "existing" or "override" name.
 - Use the same name and structure for a setting in every module, such as `cors` in both static-site and http-api.

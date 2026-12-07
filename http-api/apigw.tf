@@ -37,6 +37,14 @@ resource "aws_apigatewayv2_stage" "this" {
   auto_deploy = true
   tags        = var.tags
 
+  dynamic "default_route_settings" {
+    for_each = var.throttling != null ? [var.throttling] : []
+    content {
+      throttling_burst_limit = default_route_settings.value.burst_limit
+      throttling_rate_limit  = default_route_settings.value.rate_limit_per_second
+    }
+  }
+
   dynamic "access_log_settings" {
     for_each = var.logs.enabled ? [1] : []
     content {
