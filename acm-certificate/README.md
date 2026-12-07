@@ -18,7 +18,7 @@ See `variables.tf` for the full argument reference.
 
 ```hcl
 module "acm_certificate" {
-  source = "github.com/script47/aws-tf-modules/acm-certificate"
+  source = "github.com/script47/aws-tf-modules//acm-certificate?ref=vX.Y.Z"
 
   domains = [
     "example.org",
@@ -38,3 +38,4 @@ module "acm_certificate" {
     aws.acm     = aws.useast1
   }
 }
+```

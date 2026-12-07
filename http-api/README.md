@@ -75,7 +75,7 @@ module "api" {
 
 ## Complete example
 
-The following wires together `acm-certificate`, `http-api-domain`, `lambda-function` and `http-api`.
+The following wires together `acm-certificate`, `http-api-domain`, `lambda-function`, and `http-api`.
 
 ```hcl
 locals {

@@ -6,7 +6,7 @@ variable "zone_id" {
 
 variable "domains" {
   type        = list(string)
-  description = "List of domain names for your CloudFront distribution. The first domain specified will be classed as the primary domain (used as S3 bucket name, Route53 hosted zone name etc.)"
+  description = "List of domain names for the certificate. The first is the primary domain (the certificate's domain_name); the rest become subject alternative names"
 
   validation {
     condition     = length(var.domains) > 0

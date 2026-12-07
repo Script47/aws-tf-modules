@@ -29,13 +29,32 @@ resource "aws_route53_record" "acm_records" {
 }
 
 #############################################
-# Setup the A record for your custom domain
+# Setup the A and AAAA records for your custom domain
+# (AAAA because the distribution has IPv6 enabled)
 #############################################
 resource "aws_route53_record" "static_site_a_record" {
   count = length(var.domains)
 
   zone_id = try(aws_route53_zone.this[0].zone_id, data.aws_route53_zone.this[0].zone_id)
   type    = "A"
+  name    = var.domains[count.index]
+
+  alias {
+    name                   = aws_cloudfront_distribution.this.domain_name
+    zone_id                = aws_cloudfront_distribution.this.hosted_zone_id
+    evaluate_target_health = false
+  }
+
+  allow_overwrite = true
+
+  provider = aws.default
+}
+
+resource "aws_route53_record" "static_site_aaaa_record" {
+  count = length(var.domains)
+
+  zone_id = try(aws_route53_zone.this[0].zone_id, data.aws_route53_zone.this[0].zone_id)
+  type    = "AAAA"
   name    = var.domains[count.index]
 
   alias {

@@ -8,12 +8,11 @@ See `variables.tf` for the full argument reference.
 
 ```hcl
 module "fn" {
-  source = "github.com/script47/aws-tf-modules/lambda-function"
+  source = "github.com/script47/aws-tf-modules//lambda-function?ref=vX.Y.Z"
 
   name        = "my-lambda-func"
   description = "Some description for my lambda function"
 
-  role_arn = "my-existing-role-name" # if omitted, a role will be created by the module
   policy_arns = [
     "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
   ]
@@ -22,7 +21,7 @@ module "fn" {
       Version = "2012-10-17"
       Statement = [
         {
-          Action = ["s3:GetObject"]
+          Action   = ["s3:GetObject"]
           Effect   = "Allow"
           Resource = "arn:aws:s3:::my-bucket/*"
         }
@@ -33,17 +32,17 @@ module "fn" {
     "arn:aws:lambda:us-east-1:xxxxxxxxxxxx:layer:layer-name:1"
   ]
 
-  runetime    = "nodejs24.x"
+  runtime       = "nodejs24.x"
   architectures = ["arm64"]
-  memory      = 128
-  timeout     = 3
-  concurrency = -1
+  memory        = 128
+  timeout       = 3
+  concurrency   = -1
 
   vars = {
     MY_ENV = "VAR"
   }
 
-  src = abspath("${path.module}/../dist")
+  src     = abspath("${path.module}/../dist")
   handler = "index.handler"
 
   tags = {
@@ -51,6 +50,23 @@ module "fn" {
     Service     = "my-service"
     Environment = "production"
   }
+}
+```
+
+### With an existing role
+
+By default the module creates the function's execution role and attaches `policy_arns` and `inline_policies` to it. To use a role made elsewhere, set `create_role = false` and pass the role's ARN. The module then attaches no policies, so the role must carry them itself.
+
+```hcl
+module "fn" {
+  source = "github.com/script47/aws-tf-modules//lambda-function?ref=vX.Y.Z"
+
+  name        = "my-lambda-func"
+  create_role = false
+  role_arn    = aws_iam_role.shared.arn
+
+  src     = abspath("${path.module}/../dist")
+  handler = "index.handler"
 }
 ```
 

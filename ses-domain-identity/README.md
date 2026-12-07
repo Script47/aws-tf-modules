@@ -13,7 +13,7 @@ This module allows you to setup domain identification for SES with the following
 
 ```hcl
 module "ses_domain_identity" {
-  source = "github.com/script47/aws-tf-modules/ses-domain-identity"
+  source = "github.com/script47/aws-tf-modules//ses-domain-identity?ref=vX.Y.Z"
 
   zone_id = "zone-id"
   domain  = "example.org"
@@ -48,7 +48,7 @@ If `zone_id` comes from a resource created in the same apply (e.g. `aws_route53_
 
 ```hcl
 module "ses_domain_identity" {
-  source = "github.com/script47/aws-tf-modules/ses-domain-identity"
+  source = "github.com/script47/aws-tf-modules//ses-domain-identity?ref=vX.Y.Z"
 
   zone_id            = aws_route53_zone.zone.id
   manage_dns_records = true
@@ -62,7 +62,7 @@ To create the SES domain identity without managing Route53 records, set `manage_
 
 ```hcl
 module "ses_domain_identity" {
-  source = "github.com/script47/aws-tf-modules/ses-domain-identity"
+  source = "github.com/script47/aws-tf-modules//ses-domain-identity?ref=vX.Y.Z"
 
   manage_dns_records = false
   domain             = "example.org"

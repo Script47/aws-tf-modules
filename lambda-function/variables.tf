@@ -15,16 +15,20 @@ variable "create_role" {
   description = "Whether the module should create its own execution role. Set to false when passing a pre-created role via `role_arn` (e.g. shared roles consolidated at the consumer's root level)."
 }
 
-# `role_arn` already exists; tighten its description:
 variable "role_arn" {
   type        = string
   default     = null
   description = "Pre-created IAM role ARN. Only read when `create_role = false`. The arn may be a not-yet-computed reference (e.g. `aws_iam_role.shared.arn`), the module reads it only inside the `count = 0` branch so plan-time evaluation works."
+
+  validation {
+    condition     = var.create_role || var.role_arn != null
+    error_message = "role_arn must be set when create_role is false."
+  }
 }
 
 variable "policy_arns" {
   type        = list(string)
-  description = "Option list of policy ARNs to attach to the execution role"
+  description = "Optional list of policy ARNs to attach to the execution role"
   default     = []
 }
 
