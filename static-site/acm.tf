@@ -10,11 +10,11 @@ resource "aws_acm_certificate" "this" {
   }
 }
 
+# Waits until the certificate is issued. A domain hosted elsewhere needs its
+# validation record added there first (see external_validation_records).
 resource "aws_acm_certificate_validation" "this" {
   certificate_arn = aws_acm_certificate.this.arn
-  validation_record_fqdns = [
-    for record in aws_route53_record.acm_records : record.fqdn
-    if contains(local.internal_domains, record.fqdn)
-  ]
-  provider = aws.acm
+  provider        = aws.acm
+
+  depends_on = [aws_route53_record.acm_records]
 }
