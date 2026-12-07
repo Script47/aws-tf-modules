@@ -18,7 +18,7 @@ See `variables.tf` for the full argument reference.
 
 ```hcl
 module "static_site" {
-  source = "github.com/script47/aws-tf-modules/static-site"
+  source = "github.com/script47/aws-tf-modules//static-site?ref=vX.Y.Z"
 
   bucket_name = "example.org"
   hosted_zone = "my-hosted-zone"

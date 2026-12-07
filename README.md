@@ -12,11 +12,11 @@ Terraform modules for AWS, one per folder. Each folder's README shows how to use
 | [guardrails](guardrails/) | Account-level security guardrails (EBS, S3, IAM) |
 | [http-api](http-api/) | API Gateway HTTP API with Lambda integrations and an authorizer |
 | [http-api-domain](http-api-domain/) | Custom domain for HTTP APIs, shared across APIs |
-| [lambda-function](lambda-function/) | Lambda function with IAM role, CloudWatch logs and permissions |
+| [lambda-function](lambda-function/) | Lambda function with IAM role, CloudWatch logs, and permissions |
 | [lambda-layer](lambda-layer/) | Lambda layer |
 | [ses-domain-identity](ses-domain-identity/) | SES domain identity with DNS records |
 | [sqs](sqs/) | SQS queue with optional dead-letter queue |
-| [static-site](static-site/) | Static site on S3, CloudFront and Route 53 |
+| [static-site](static-site/) | Static site on S3, CloudFront, and Route 53 |
 
 The `http-api` and `http-api-domain` modules work together. See [http-api/README.md](http-api/README.md) for a full example.
 

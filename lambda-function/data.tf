@@ -9,6 +9,18 @@ data "archive_file" "func" {
   output_path = local.output_path
 }
 
+data "aws_iam_policy_document" "lambda_assume_role" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
 data "aws_iam_policy_document" "scheduler_assume_role" {
   count = local.create_scheduler_role ? 1 : 0
 

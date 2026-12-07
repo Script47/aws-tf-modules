@@ -18,7 +18,7 @@ See `variables.tf` for the full argument reference.
 
 ```hcl
 module "my_queue" {
-  source = "github.com/script47/aws-tf-modules/sqs"
+  source = "github.com/script47/aws-tf-modules//sqs?ref=vX.Y.Z"
 
   name                                = "my-queue"
   max_size_in_bytes                   = 262144

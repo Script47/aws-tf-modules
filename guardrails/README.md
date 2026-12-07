@@ -12,7 +12,7 @@ See `variables.tf` for the full argument reference.
 
 ```hcl
 module "guardrails" {
-  source      = "github.com/script47/aws-tf-modules/guardrails"
+  source      = "github.com/script47/aws-tf-modules//guardrails?ref=vX.Y.Z"
 
   ebs = {
     encrypted = true
