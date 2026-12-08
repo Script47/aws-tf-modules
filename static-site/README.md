@@ -9,6 +9,7 @@ This module sets up a static site with the following features:
   - Multi-domain support
   - Automatic gzip compression of text files (JS, CSS, HTML, JSON, SVG)
   - Content Security Policy (CSP) header, with a baseline policy by default
+  - HSTS header for one year, including subdomains, by default
 - Fallback support for SPA (`403 → 200 /index.html` and `404 → 200 /index.html`)
 - Resource tagging for manageable resources
 

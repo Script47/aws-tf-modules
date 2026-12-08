@@ -77,6 +77,15 @@ variable "cors" {
   description = "CORS headers that CloudFront adds to responses"
 }
 
+variable "hsts" {
+  type = object({
+    max_age_in_seconds = optional(number, 31536000) # one year
+    include_subdomains = optional(bool, true)
+  })
+  default     = {}
+  description = "How long browsers remember to use HTTPS only, and whether that applies to every subdomain too"
+}
+
 variable "content_security_policy" {
   type        = string
   description = "Value of the Content-Security-Policy header. Defaults to a baseline policy; set to an empty string to send no header"
