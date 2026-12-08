@@ -10,7 +10,7 @@ This module sets up a static site with the following features:
   - Automatic gzip compression of text files (JS, CSS, HTML, JSON, SVG)
   - Content Security Policy (CSP) header, with a baseline policy by default
   - HSTS header for one year, including subdomains, by default
-- Fallback support for SPA (`403 → 200 /index.html` and `404 → 200 /index.html`)
+- Custom error pages per error code, defaulting to single-page app fallback (`403 → 200 /index.html` and `404 → 200 /index.html`)
 - Resource tagging for manageable resources
 
 ## Usage
@@ -56,6 +56,21 @@ module "static_site" {
   }
 }
 ```
+
+## Error pages
+
+`custom_error_responses` sets what CloudFront returns for each error code. The default serves `/index.html` with 200 for 403 and 404, so a single-page app can handle its own routes. Setting the map replaces the default, so include every code you want handled.
+
+A file that doesn't exist returns 404, and 403 means the request was refused, for example by `geo_restriction`. To show refused visitors a page of their own:
+
+```hcl
+custom_error_responses = {
+  "403" = { status_code = 403, page_path = "/unavailable.html" }
+  "404" = { status_code = 200, page_path = "/index.html" }
+}
+```
+
+A refused visitor gets that page for every request, including the page's own styles and scripts. Keep it self-contained, with inline styles and nothing loaded from the site.
 
 ## Content Security Policy
 
