@@ -23,12 +23,13 @@ resource "aws_iam_role_policy_attachment" "multiple" {
   policy_arn = each.value
 }
 
+# Each policy can be an object or JSON text: JSON is decoded first, so it isn't encoded twice
 resource "aws_iam_role_policy" "this" {
   for_each = var.create_role ? var.inline_policies : {}
 
   role   = local.role_name
   name   = each.key
-  policy = jsonencode(each.value)
+  policy = jsonencode(try(jsondecode(each.value), each.value))
 }
 
 resource "aws_iam_role" "scheduler" {

@@ -4,12 +4,13 @@ resource "aws_iam_role" "role" {
   tags               = var.tags
 }
 
+# Each policy can be an object or JSON text: JSON is decoded first, so it isn't encoded twice
 resource "aws_iam_role_policy" "policy" {
   for_each = var.inline_policies
 
   name   = each.key
   role   = aws_iam_role.role.id
-  policy = jsonencode(each.value)
+  policy = jsonencode(try(jsondecode(each.value), each.value))
 }
 
 resource "aws_iam_role_policy_attachment" "policies" {

@@ -13,7 +13,12 @@ variable "policy_arns" {
 variable "inline_policies" {
   type        = map(any)
   default     = {}
-  description = "Inline policies for the role, keyed by policy name"
+  description = "Inline policies for the role, keyed by policy name. Each is an object, or JSON text like an aws_iam_policy_document's json"
+
+  validation {
+    condition     = alltrue([for p in values(var.inline_policies) : can(jsondecode(p).Statement) || can(p.Statement)])
+    error_message = "Each inline policy must be a policy document with a Statement, as an object or as JSON text."
+  }
 }
 
 variable "sub" {
