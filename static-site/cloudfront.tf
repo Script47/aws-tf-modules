@@ -141,7 +141,8 @@ resource "aws_cloudfront_response_headers_policy" "this" {
     }
 
     strict_transport_security {
-      access_control_max_age_sec = 15768000
+      access_control_max_age_sec = var.hsts.max_age_in_seconds
+      include_subdomains         = var.hsts.include_subdomains
       preload                    = false
       override                   = true
     }
