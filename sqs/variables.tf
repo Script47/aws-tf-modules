@@ -43,6 +43,16 @@ variable "dlq" {
   description = "DLQ configuration for your queue"
 }
 
+variable "policy" {
+  type        = any
+  default     = null
+  description = "Extra statements for the queue's policy, such as letting SNS send to the queue, as an object or as JSON text like an aws_iam_policy_document's json. They are merged with the module's rule that refuses requests not made over HTTPS"
+
+  validation {
+    condition     = var.policy == null || can(jsondecode(var.policy).Statement) || can(var.policy.Statement)
+    error_message = "policy must be a policy document with a Statement, as an object or as JSON text."
+  }
+}
 
 variable "tags" {
   type        = map(string)

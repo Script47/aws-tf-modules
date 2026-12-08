@@ -46,7 +46,7 @@ These modules are opinionated: they cover what my projects need rather than ever
 
 - Name each file after the AWS service of the resources in it, such as `iam.tf`, `route53.tf`, or `eventbridge.tf`. Keep variables, outputs, providers, and data sources in `variables.tf`, `outputs.tf`, `providers.tf`, and `data.tf`.
 - Put a local that several files use in `locals.tf`, and a local that one file uses at the top of that file.
-- Write the module's own IAM policies in `data.tf` with `aws_iam_policy_document`. Policies passed in through variables are objects, encoded with `jsonencode`.
+- Write the module's own IAM policies in `data.tf` with `aws_iam_policy_document`. Policies passed in through variables can be objects or JSON text, such as an `aws_iam_policy_document`'s `json`.
 
 ## Versions
 

@@ -32,3 +32,15 @@ resource "aws_sqs_queue_redrive_policy" "policy" {
     maxReceiveCount     = var.dlq.max_receive_count
   })
 }
+
+resource "aws_sqs_queue_policy" "primary" {
+  queue_url = aws_sqs_queue.primary.url
+  policy    = data.aws_iam_policy_document.primary.json
+}
+
+resource "aws_sqs_queue_policy" "dlq" {
+  count = var.dlq.enabled ? 1 : 0
+
+  queue_url = aws_sqs_queue.dlq[0].url
+  policy    = data.aws_iam_policy_document.dlq[0].json
+}
