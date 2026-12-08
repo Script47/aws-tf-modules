@@ -86,6 +86,27 @@ variable "hsts" {
   description = "How long browsers remember to use HTTPS only, and whether that applies to every subdomain too"
 }
 
+variable "custom_error_responses" {
+  type = map(object({
+    status_code                = optional(number)    # the status the visitor receives
+    page_path                  = optional(string)    # the page served instead
+    caching_min_ttl_in_seconds = optional(number, 0) # how long CloudFront keeps the error before asking the bucket again
+  }))
+  default = {
+    "403" = { status_code = 200, page_path = "/index.html" }
+    "404" = { status_code = 200, page_path = "/index.html" }
+  }
+  description = "What CloudFront returns for each error code, keyed by the code. The default serves /index.html with 200 for 403 and 404, for single-page apps"
+
+  validation {
+    condition = alltrue([
+      for code, r in var.custom_error_responses :
+      can(regex("^[45][0-9][0-9]$", code)) && ((r.status_code == null) == (r.page_path == null))
+    ])
+    error_message = "Each key must be a 4xx or 5xx error code, and status_code and page_path must be set together."
+  }
+}
+
 variable "content_security_policy" {
   type        = string
   description = "Value of the Content-Security-Policy header. Defaults to a baseline policy; set to an empty string to send no header"

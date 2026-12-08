@@ -62,18 +62,15 @@ resource "aws_cloudfront_distribution" "this" {
     compress = true
   }
 
-  custom_error_response {
-    error_code            = 403
-    response_code         = 200
-    response_page_path    = "/index.html"
-    error_caching_min_ttl = 0
-  }
+  dynamic "custom_error_response" {
+    for_each = var.custom_error_responses
 
-  custom_error_response {
-    error_code            = 404
-    response_code         = 200
-    response_page_path    = "/index.html"
-    error_caching_min_ttl = 0
+    content {
+      error_code            = tonumber(custom_error_response.key)
+      response_code         = custom_error_response.value.status_code
+      response_page_path    = custom_error_response.value.page_path
+      error_caching_min_ttl = custom_error_response.value.caching_min_ttl_in_seconds
+    }
   }
 
   tags       = var.tags
